@@ -1,0 +1,6 @@
+<Window x:Class="GameOfLife.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Game of Life" SizeToContent="WidthAndHeight" ResizeMode="CanMinimize">
+    <Image x:Name="Board" />
+</Window>
