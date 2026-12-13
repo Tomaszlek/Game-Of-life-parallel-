@@ -3,15 +3,13 @@ namespace GameOfLife
     public class Cell
     {
         private bool willBeAlive;
-        public bool isAlive { get; private set; }
+        public bool IsAlive { get; set; }
 
-        public void CalculateNextState(int livingNeighbors)
-        {
+        public void CalculateNextState(int livingNeighbors) {
             willBeAlive = WillBeAlive(livingNeighbors);
         }
 
-        public void SwitchToNextState()
-        {
+        public void SwitchToNextState() {
             IsAlive = willBeAlive;
         }
 

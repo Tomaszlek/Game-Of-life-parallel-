@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace GameOfLife
 {
     public class Grid
@@ -8,13 +5,13 @@ namespace GameOfLife
         private readonly Cell[,] _cells;
 
         private readonly int _rowCount;
-
         private readonly int _columnCount;
 
         public Grid(int rowCount, int columnCount)
         {
             _rowCount = rowCount;
             _columnCount = columnCount;
+
             _cells = new Cell[rowCount, columnCount];
             foreach (var cellPosition in AllCellPositions())
             {
@@ -38,16 +35,22 @@ namespace GameOfLife
         public List<Cell> NeighborsOfCellAt(CellPosition cellPosition)
         {
             var neighbors = new List<Cell>();
-            for (int row = Math.Max(0, cellPosition.Row - 1); row <= Math.Min(_rowCount - 1, cellPosition.Row + 1); row++)
+
+            int minRow = Math.Max(0, cellPosition.Row - 1);
+            int maxRow = Math.Min(_rowCount - 1, cellPosition.Row + 1);
+            int minCol = Math.Max(0, cellPosition.Column - 1);
+            int maxCol = Math.Min(_columnCount - 1, cellPosition.Column + 1);
+
+            for (int row = minRow; row <= maxRow; row++)
             {
-                for (int col = Math.Max(0, cellPosition.Column - 1); col <= Math.Min(_columnCount - 1, cellPosition.Column + 1); col++)
+                for (int col = minCol; col <= maxCol; col++)
                 {
-                    if (row != cellPosition.Row || col != cellPosition.Column)
+                    bool currentPosition = row == cellPosition.Row && col == cellPosition.Column;
+                    if (!currentPosition)
                         neighbors.Add(CellAt( new CellPosition(row, col)));
                 }
             }
             return neighbors;
         }
-
     }
 }
