@@ -1,7 +1,9 @@
+using System.Collections.Concurrent;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace GameOfLife
 {
@@ -10,20 +12,22 @@ namespace GameOfLife
         // Bgra32: 0xAARRGGBB
         private const uint AliveColor = 0xFF000000;
         private const uint DeadColor = 0xFFFFFFFF;
-        private const int FrameDelayMilliseconds = 10;
+        private const int MaxFramesPerSecond = 30;
+        private const int FrameQueueCapacity = 1000;
 
         private readonly int _rowCount;
         private readonly int _columnCount;
-        private readonly Image _image;
         private readonly WriteableBitmap _bitmap;
+        private readonly DispatcherTimer _timer;
+        // Policzone klatki czekajace na wyswietlenie; gdy kolejka jest pelna, gra czeka
+        private readonly BlockingCollection<uint[]> _frames = new(FrameQueueCapacity);
         // Klatka w przygotowaniu: jeden piksel = jedna komorka
-        private readonly uint[] _frame;
+        private uint[] _frame;
 
         public Renderer(Image image, int rowCount, int columnCount, int cellSize)
         {
             _rowCount = rowCount;
             _columnCount = columnCount;
-            _image = image;
             _frame = new uint[rowCount * columnCount];
 
             _bitmap = new WriteableBitmap(columnCount, rowCount, 96, 96, PixelFormats.Bgra32, null);
@@ -32,6 +36,10 @@ namespace GameOfLife
             image.Height = rowCount * cellSize;
             // Powiekszanie bez rozmywania, zeby komorki byly ostrymi kwadratami
             RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
+
+            // Okno we wlasnym tempie zdejmuje klatki z kolejki, najwyzej MaxFramesPerSecond na sekunde
+            _timer = new DispatcherTimer(TimeSpan.FromSeconds(1.0 / MaxFramesPerSecond), DispatcherPriority.Render,
+                (_, _) => ShowNextFrame(), image.Dispatcher);
         }
 
         public void SetCellState(CellPosition cellId, bool isVisible)
@@ -41,16 +49,15 @@ namespace GameOfLife
 
         public void ShowState()
         {
-            var dispatcher = _image.Dispatcher;
-            if (dispatcher.HasShutdownStarted)
-                return;
+            // Gotowa klatka idzie na kolejke, a gra od razu wypelnia nowa tablice
+            _frames.Add(_frame);
+            _frame = new uint[_rowCount * _columnCount];
+        }
 
-            // Gotowa klatka trafia do okna w calosci; Invoke czeka, az WPF ja skopiuje,
-            // wiec gra nie zacznie nadpisywac _frame, zanim klatka nie zostanie pokazana.
-            dispatcher.Invoke(() =>
-                _bitmap.WritePixels(new Int32Rect(0, 0, _columnCount, _rowCount), _frame, _columnCount * sizeof(uint), 0));
-
-            Thread.Sleep(FrameDelayMilliseconds);
+        private void ShowNextFrame()
+        {
+            if (_frames.TryTake(out var frame))
+                _bitmap.WritePixels(new Int32Rect(0, 0, _columnCount, _rowCount), frame, _columnCount * sizeof(uint), 0);
         }
     }
 }
