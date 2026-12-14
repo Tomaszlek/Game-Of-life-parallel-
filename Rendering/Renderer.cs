@@ -10,8 +10,8 @@ namespace GameOfLife
     public class Renderer : IRenderer
     {
         // Bgra32: 0xAARRGGBB
-        private const uint AliveColor = 0xFF000000;
-        private const uint DeadColor = 0xFFFFFFFF;
+        private const uint AliveColor = 0xFFFFFFFF;
+        private const uint DeadColor = 0xFF000000;
         private const int MaxFramesPerSecond = 30;
         private const int FrameQueueCapacity = 1000;
 
