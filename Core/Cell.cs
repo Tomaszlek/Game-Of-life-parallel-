@@ -1,21 +1,11 @@
 namespace GameOfLife
 {
-    public class Cell
+    // Same reguly gry; stan komorek trzyma Grid jako bajty
+    public static class Cell
     {
-        private bool willBeAlive;
-        public bool IsAlive { get; set; }
-
-        public void CalculateNextState(int livingNeighbors) {
-            willBeAlive = WillBeAlive(livingNeighbors);
-        }
-
-        public void SwitchToNextState() {
-            IsAlive = willBeAlive;
-        }
-
-        private bool WillBeAlive(int livingNeighbors)
+        public static bool WillBeAlive(bool isAlive, int livingNeighbors)
         {
-            if (IsAlive)
+            if (isAlive)
             {
                 if (livingNeighbors == 2 || livingNeighbors == 3)
                     return true;
