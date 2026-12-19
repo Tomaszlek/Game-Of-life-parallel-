@@ -8,6 +8,9 @@ internal class Program
     {
         int rowCount = 200;
         int columnCount = 200;
+        // 0 = wersja sekwencyjna, bez watkow roboczych i kolejki
+        int threadCount = 4;
+        int batchSize = 10;
         var window = new MainWindow();
         var renderer = new Renderer(window.Board, rowCount, columnCount, 4);
         // Dwa dziala Gospera strzelajace naprzeciw siebie + dwa acorny i R-pentomino (chaos na dlugo)
@@ -83,10 +86,15 @@ internal class Program
         .
         .";
         var seed = AliveCellPositionsOfSeed(testSeed);
-        var game = new Game(rowCount, columnCount, seed, renderer);
+        var game = new Game(rowCount, columnCount, seed, renderer, threadCount, batchSize);
 
         // Gra liczy sie w tle, a okno WPF zostaje responsywne na swoim watku
-        window.Loaded += (_, _) => Task.Run(() => game.Run(iterationCount: 1000));
+        window.Loaded += (_, _) => Task.Run(() =>
+        {
+            var calculationTime = game.Run(iterationCount: 1000);
+            window.Dispatcher.Invoke(() =>
+                window.Title = $"Game of Life - watki: {threadCount}, batch: {batchSize}, liczenie: {calculationTime.TotalMilliseconds:F0} ms");
+        });
         new Application().Run(window);
     }
 
