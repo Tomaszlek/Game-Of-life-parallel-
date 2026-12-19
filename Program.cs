@@ -21,7 +21,7 @@ internal class Program
         int rowCount = seedLines.Length;
         int columnCount = seedLines.Max(line => line.Length);
         var seed = AliveCellPositionsOfSeed(seedLines);
-        // Liczenie = same generacje; calosc = od startu programu (wczytanie mapy, budowa planszy, wyswietlanie) do konca gry
+        // Calosc liczona od startu programu, razem z wczytaniem mapy i wyswietlaniem
         string Summary(TimeSpan calculationTime) =>
             $"watki: {threadCount}, batch: {batchSize}, generacje: {iterationCount}, " +
             $"liczenie: {calculationTime.TotalMilliseconds:F0} ms, calosc: {totalTime.Elapsed.TotalMilliseconds:F0} ms";

@@ -1,6 +1,5 @@
 namespace GameOfLife
 {
-    // Same reguly gry; stan komorek trzyma Grid jako bajty
     public static class Cell
     {
         public static bool WillBeAlive(bool isAlive, int livingNeighbors)

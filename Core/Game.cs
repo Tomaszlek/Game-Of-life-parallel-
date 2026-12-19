@@ -9,9 +9,9 @@ namespace GameOfLife
         private readonly IRenderer _renderer;
         // 0 = wszystko liczy watek gry, bez kolejki (wersja sekwencyjna do porownania)
         private readonly int _threadCount;
-        // Pozycje tworzone raz; obie wersje chodza po tych samych obiektach, zeby porownanie bylo uczciwe
+        // Wspolne dla obu wersji, zeby porownanie bylo uczciwe
         private readonly CellPosition[] _cellPositions;
-        // Te same pozycje pociete na paczki; jeden job = jedna paczka, te same paczki ida na kolejke w kazdej generacji
+        // Jeden job = jedna paczka pozycji
         private readonly CellPosition[][] _batches;
         private readonly BlockingCollection<CellPosition[]> _jobs = new();
         // Ile jobow biezacej generacji jeszcze nie skonczono
@@ -75,7 +75,6 @@ namespace GameOfLife
             _jobsLeft.Wait();
         }
 
-        // Petla kazdego watku roboczego: bierze joby z kolejki, a gdy jest pusta, czeka
         private void Work()
         {
             foreach (var batch in _jobs.GetConsumingEnumerable())
