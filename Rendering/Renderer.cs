@@ -13,14 +13,15 @@ namespace GameOfLife
         private const uint AliveColor = 0xFFFFFFFF;
         private const uint DeadColor = 0xFF000000;
         private const int MaxFramesPerSecond = 30;
-        private const int FrameQueueCapacity = 1000;
+        // Limit pamieci na kolejke, bo klatka 1000x1000 to juz 4 MB
+        private const int FrameQueueCapacityInBytes = 256 * 1024 * 1024;
 
         private readonly int _rowCount;
         private readonly int _columnCount;
         private readonly WriteableBitmap _bitmap;
         private readonly DispatcherTimer _timer;
         // Policzone klatki czekajace na wyswietlenie; gdy kolejka jest pelna, gra czeka
-        private readonly BlockingCollection<uint[]> _frames = new(FrameQueueCapacity);
+        private readonly BlockingCollection<uint[]> _frames;
         // Klatka w przygotowaniu: jeden piksel = jedna komorka
         private uint[] _frame;
 
@@ -29,6 +30,7 @@ namespace GameOfLife
             _rowCount = rowCount;
             _columnCount = columnCount;
             _frame = new uint[rowCount * columnCount];
+            _frames = new(Math.Max(1, FrameQueueCapacityInBytes / (rowCount * columnCount * sizeof(uint))));
 
             _bitmap = new WriteableBitmap(columnCount, rowCount, 96, 96, PixelFormats.Bgra32, null);
             image.Source = _bitmap;
