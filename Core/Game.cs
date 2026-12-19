@@ -14,7 +14,9 @@ namespace GameOfLife
         private readonly IRenderer _renderer;
         // 0 = wszystko liczy watek gry, bez kolejki (wersja sekwencyjna do porownania)
         private readonly int _threadCount;
-        // Plansza pocieta raz na paczki; te same paczki ida na kolejke w kazdej fazie
+        // Pozycje tworzone raz; obie wersje chodza po tych samych obiektach, zeby porownanie bylo uczciwe
+        private readonly CellPosition[] _cellPositions;
+        // Te same pozycje pociete na paczki; te same paczki ida na kolejke w kazdej fazie
         private readonly CellPosition[][] _batches;
         private readonly BlockingCollection<Job> _jobs = new();
         // Ile jobow biezacej fazy jeszcze nie skonczono
@@ -27,7 +29,8 @@ namespace GameOfLife
                 _grid.CellAt(cellPosition).IsAlive = true;
             _renderer = renderer;
             _threadCount = threadCount;
-            _batches = _grid.AllCellPositions().Chunk(batchSize).ToArray();
+            _cellPositions = _grid.AllCellPositions().ToArray();
+            _batches = _cellPositions.Chunk(batchSize).ToArray();
 
             for (int i = 0; i < threadCount; i++)
                 new Thread(Work) { IsBackground = true }.Start();
@@ -64,13 +67,13 @@ namespace GameOfLife
 
         private void CalculateNextIterationSequentially()
         {
-            foreach (var cellPosition in _grid.AllCellPositions())
+            foreach (var cellPosition in _cellPositions)
             {
                 CalculateNextStateOfCellAt(cellPosition);
             }
-            foreach (var cellId in _grid.AllCellPositions())
+            foreach (var cellPosition in _cellPositions)
             {
-                _grid.CellAt(cellId).SwitchToNextState();
+                _grid.CellAt(cellPosition).SwitchToNextState();
             }
         }
 
