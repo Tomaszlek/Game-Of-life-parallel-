@@ -32,25 +32,25 @@ namespace GameOfLife
             }
         }
 
-        public List<Cell> NeighborsOfCellAt(CellPosition cellPosition)
+        // Liczy od razu, bez tworzenia listy, zeby nie produkowac smieci dla GC
+        public int LivingNeighborsOfCellAt(CellPosition cellPosition)
         {
-            var neighbors = new List<Cell>();
-
             int minRow = Math.Max(0, cellPosition.Row - 1);
             int maxRow = Math.Min(_rowCount - 1, cellPosition.Row + 1);
             int minCol = Math.Max(0, cellPosition.Column - 1);
             int maxCol = Math.Min(_columnCount - 1, cellPosition.Column + 1);
 
+            int count = 0;
             for (int row = minRow; row <= maxRow; row++)
             {
                 for (int col = minCol; col <= maxCol; col++)
                 {
                     bool currentPosition = row == cellPosition.Row && col == cellPosition.Column;
-                    if (!currentPosition)
-                        neighbors.Add(CellAt( new CellPosition(row, col)));
+                    if (!currentPosition && _cells[row, col].IsAlive)
+                        count++;
                 }
             }
-            return neighbors;
+            return count;
         }
     }
 }

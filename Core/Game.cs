@@ -102,7 +102,7 @@ namespace GameOfLife
         // Czyta tylko IsAlive sasiadow i pisze tylko do swojej komorki, wiec watki sobie nie przeszkadzaja
         private void CalculateNextStateOfCellAt(CellPosition cellPosition)
         {
-            int livingNeighbors = _grid.NeighborsOfCellAt(cellPosition).Count(neighborCell => neighborCell.IsAlive);
+            int livingNeighbors = _grid.LivingNeighborsOfCellAt(cellPosition);
             _grid.CellAt(cellPosition).CalculateNextState(livingNeighbors);
         }
 
